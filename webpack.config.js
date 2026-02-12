@@ -1,5 +1,14 @@
 const path = require("path");
+const webpack = require("webpack");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
+const dotenv = require("dotenv");
+
+const env = dotenv.config().parsed || {};
+
+const definedEnv = Object.keys(env).reduce((acc, key) => {
+  acc[`process.env.${key}`] = JSON.stringify(env[key]);
+  return acc;
+}, {});
 
 /** @type {import('webpack').Configuration} */
 module.exports = {
@@ -41,7 +50,8 @@ module.exports = {
   plugins: [
     new HtmlWebpackPlugin({
       template: "./public/index.html"
-    })
+    }),
+    new webpack.DefinePlugin(definedEnv)
   ],
   devServer: {
     static: {
